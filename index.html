@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Электронный помощник | Спорт и ЗОЖ (фоновая картинка)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f3b4a 0%, #236477 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .assistant-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 40px;
+            box-shadow: 0 30px 50px rgba(0, 20, 30, 0.5), inset 0 2px 5px rgba(255,255,240,0.8);
+            overflow: hidden;
+            border: 2px solid #ffdb9d;
+        }
+
+        .header {
+            background: #fffffff2;
+            padding: 25px 35px;
+            border-bottom: 4px solid #ff9f4b;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #153e4d;
+            text-shadow: 2px 2px 0 #f9b81b80;
+            margin-bottom: 8px;
+        }
+
+        .header .subhead {
+            font-size: 1.2rem;
+            color: #1d5a6d;
+            background: #dff2fa;
+            display: inline-block;
+            padding: 8px 30px;
+            border-radius: 60px;
+            font-weight: 500;
+            box-shadow: inset 0 2px 8px #9bbace;
+        }
+
+        /* двухколоночный макет */
+        .main-panel {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            background: #f4faff;
+        }
+
+        /* левая панель — вопросы */
+        .question-list {
+            flex: 1.2;
+            min-width: 340px;
+            background: #dbeef9;
+            padding: 30px 25px 30px 30px;
+            border-right: 3px solid #ffb164;
+            max-height: 600px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #ff8a3c #c0d6e2;
+        }
+
+        .question-list::-webkit-scrollbar {
+            width: 10px;
+        }
+        .question-list::-webkit-scrollbar-track {
+            background: #c0d6e2;
+            border-radius: 20px;
+        }
+        .question-list::-webkit-scrollbar-thumb {
+            background: #ff8a3c;
+            border-radius: 20px;
+            border: 2px solid #c0d6e2;
+        }
+
+        .list-title {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #074154;
+            margin-bottom: 22px;
+            padding-left: 5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .list-title span {
+            background: #ff9933;
+            border-radius: 50%;
+            width: 46px;
+            height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+            font-size: 1.6rem;
+        }
+
+        .question-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Стиль для каждого вопроса в списке — как рамка активного вопроса */
+        .q-btn {
+            background: #1c657b;            /* такой же синий фон, как у активного вопроса */
+            border: 2px solid #ffbc6c;       /* тёплая рамка */
+            text-align: left;
+            padding: 22px 25px;
+            border-radius: 35px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: white;
+            box-shadow: inset 0 -3px 0 #ffa648, 0 8px 18px -6px #0b4050;
+            cursor: pointer;
+            transition: 0.2s ease;
+            line-height: 1.4;
+            word-break: break-word;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Верхняя строка: номер + "активный вопрос" (для выбранного) / скрытый плейсхолдер */
+        .q-btn .q-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+
+        .q-btn .q-num-badge {
+            background: rgba(255,255,240,0.2);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        /* Текст вопроса крупно */
+        .q-btn .q-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-shadow: 1px 1px 0 #0e3f50;
+            line-height: 1.3;
+        }
+
+        /* Активный вопрос (выделен ярче) */
+        .q-btn.active {
+            background: #0e5268;              /* чуть темнее для контраста */
+            border: 4px solid #ffaa4e;
+            box-shadow: 0 0 0 3px #ffd58c, inset 0 -3px 0 #ff8a3c;
+            transform: scale(1.02);
+        }
+
+        .q-btn.active .q-header {
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        /* правая панель — с фоновым изображением sport.jpg */
+        .question-viewer {
+            flex: 1.8;
+            min-width: 400px;
+            padding: 30px 35px 35px 35px;
+            /* Фоновое изображение */
+            background-image: url('sport.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        /* Полупрозрачный слой поверх фона для читаемости текста */
+        .question-viewer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 30, 40, 0.5); /* тёмная полупрозрачная накладка */
+            z-index: 1;
+            pointer-events: none; /* чтобы клики проходили сквозь слой к кнопкам */
+        }
+
+        /* Контент должен быть выше overlay */
+        .active-quote, .action-buttons {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* крупный блок активного вопроса (фон сделан плотнее, чтобы читался на фоне картинки) */
+        .active-quote {
+            background: rgba(28, 101, 123, 0.85);  /* полупрозрачный синий, чтобы фон просвечивал */
+            backdrop-filter: blur(3px);
+            padding: 30px 35px 30px 35px;
+            border-radius: 45px;
+            color: white;
+            box-shadow: inset 0 -5px 0 #ffa648, 0 22px 28px -15px #0b485b;
+            border: 3px solid #ffbc6c;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .active-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            text-shadow: 2px 2px 0 #00000030;
+        }
+
+        .active-question-text {
+            font-size: 2.2rem;
+            font-weight: 600;
+            line-height: 1.4;
+            text-shadow: 3px 3px 0 #154654;
+            word-break: break-word;
+        }
+
+        /* Панель управления (кнопки) */
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #ff9f40;
+            color: #0b3e4f;
+            font-weight: 700;
+            padding: 14px 26px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 5px 0 #7c9caa;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(2px);
+        }
+
+        .action-btn:hover {
+            background: #fff2de;
+            border-color: #ff832b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #b85f1e;
+        }
+
+        /* Поле ответа скрыто */
+        .answer-section, .answer-label, .answer-box, .tiny-badge {
+            display: none;
+        }
+
+        @media (max-width: 800px) {
+            .main-panel {
+                flex-direction: column;
+            }
+            .question-list {
+                border-right: none;
+                border-bottom: 3px solid #ffb164;
+                max-height: 380px;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            .active-question-text {
+                font-size: 1.8rem;
+            }
+            .q-btn .q-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="assistant-card">
+        <div class="header">
+            <h1>⚡ ELECTRONIC ASSISTANT <span style="font-weight:300;">|</span> <span style="color:#155e74;">SPORT & HEALTH</span></h1>
+            <div class="subhead">🏆  Банк ФИПИ •  Фоновый стиль  🏆</div>
+        </div>
+
+        <div class="main-panel">
+            <!-- Левая панель со списком вопросов -->
+            <div class="question-list">
+                <div class="list-title">
+                    <span>📋</span> Вопросы для собеседования
+                </div>
+                <div class="question-items" id="questionButtonsContainer">
+                    <!-- динамические кнопки -->
+                </div>
+            </div>
+
+            <!-- Правая панель: активный вопрос на фоне sport.jpg -->
+            <div class="question-viewer">
+                <div class="active-quote" id="activeQuestionBlock">
+                    <div class="active-label">
+                        <span>❖ АКТИВНЫЙ ВОПРОС</span>
+                        <span id="questionCounter">1/22</span>
+                    </div>
+                    <div class="active-question-text" id="activeQuestionText">
+                        How many Physical Education lessons a week do you have?
+                    </div>
+                </div>
+
+                <!-- Кнопки навигации -->
+                <div class="action-buttons">
+                    <button class="action-btn" id="prevBtn">← предыдущий</button>
+                    <button class="action-btn" id="nextBtn">следующий →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 22 вопроса ФИПИ
+            const questions = [
+                "How many Physical Education lessons a week do you have?",
+                "What sport facilities do you have at school?",
+                "What do you do in your Physical Education lessons?",
+                "What sport do you do regularly?",
+                "Do you think winter is a good season for doing sport? Why?",
+                "What would you recommend a teenager who wants to stay fit and healthy?",
+                "How old are you?",
+                "How many times a week do you do sports?",
+                "What sport is the most popular with teenagers in your region?",
+                "What sport facilities are available in the place where you live?",
+                "Why do you think it is important to keep fit?",
+                "What would you advise a person who wants to keep fit?",
+                "What winter sports are popular with you and your friends?",
+                "Would you like to do any extreme sports? Why or why not?",
+                "What would you recommend to a teenager who wants to be healthy and fit?",
+                "Do you do your morning exercises or not? Why?",
+                "What sport do you like playing?",
+                "What sport competitions do you enjoy watching?",
+                "Is there any sport you would like to play professionally?",
+                "How do you usually spend your weekends being active?",
+                "What's your attitude towards doing sport alone or in a team?",
+                "Do you prefer indoor or outdoor activities? Explain why."
+            ];
+
+            const fullList = questions.slice(0, 22);
+            let currentIndex = 0;
+
+            const container = document.getElementById('questionButtonsContainer');
+            const activeQuestionText = document.getElementById('activeQuestionText');
+            const questionCounter = document.getElementById('questionCounter');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+
+            function createQuestionButton(q, idx) {
+                const btn = document.createElement('button');
+                btn.className = `q-btn ${idx === currentIndex ? 'active' : ''}`;
+                btn.setAttribute('data-index', idx);
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'q-header';
+                
+                const numberSpan = document.createElement('span');
+                numberSpan.className = 'q-num-badge';
+                numberSpan.innerText = `ВОПРОС ${idx+1}`;
+                
+                const activePlaceholder = document.createElement('span');
+                activePlaceholder.innerHTML = '&nbsp;';
+                
+                headerDiv.appendChild(numberSpan);
+                headerDiv.appendChild(activePlaceholder);
+                
+                const textDiv = document.createElement('div');
+                textDiv.className = 'q-text';
+                textDiv.innerText = q;
+                
+                btn.appendChild(headerDiv);
+                btn.appendChild(textDiv);
+
+                btn.addEventListener('click', () => {
+                    currentIndex = idx;
+                    updateDisplay();
+                });
+                return btn;
+            }
+
+            function renderQuestionButtons() {
+                container.innerHTML = ''; 
+                fullList.forEach((q, idx) => {
+                    const btn = createQuestionButton(q, idx);
+                    container.appendChild(btn);
+                });
+            }
+
+            function updateDisplay() {
+                activeQuestionText.innerText = fullList[currentIndex];
+                questionCounter.innerText = (currentIndex + 1) + '/' + fullList.length;
+
+                const allBtns = document.querySelectorAll('.q-btn');
+                allBtns.forEach((btn, idx) => {
+                    if (idx === currentIndex) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            function goToNext() {
+                currentIndex = (currentIndex + 1) % fullList.length;
+                updateDisplay();
+            }
+
+            function goToPrev() {
+                currentIndex = (currentIndex - 1 + fullList.length) % fullList.length;
+                updateDisplay();
+            }
+
+            nextBtn.addEventListener('click', goToNext);
+            prevBtn.addEventListener('click', goToPrev);
+
+            renderQuestionButtons();
+            updateDisplay();
+        })();
+    </script>
+</body>
+</html>
